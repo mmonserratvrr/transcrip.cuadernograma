@@ -11,8 +11,530 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;500;600;700&family=Inter:wght@400;500;600&family=Lora:ital,wght@0,400;0,500;1,400&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet" />
 
-  <link rel="stylesheet" href="styles.css" />
+  <style>
+    :root {
+      --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
+      --bg-cream: #FBF9F2;
+      --ink-black: #111111;
+      --ink-border: #1A1A1A;
+      --ink-muted: #6B6860;
+      --paper-cream: #F1E5C9;
+      --pen-blue: #233B7A;
+      --pen-red: #B82925;
+      --pen-pencil: #7C786C;
+    }
 
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-cream);
+      color: var(--ink-black);
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+      user-select: none;
+    }
+
+    .font-editorial {
+      font-family: 'Newsreader', Georgia, serif;
+    }
+
+    .font-doc {
+      font-family: 'Lora', Georgia, serif;
+    }
+
+    .font-hand {
+      font-family: 'Caveat', cursive;
+    }
+
+    /* Enlaces subrayados estilo editorial */
+    .editorial-link {
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      text-decoration-thickness: 1px;
+      text-decoration-color: #111111;
+      transition: opacity 0.2s ease;
+    }
+    .editorial-link:hover {
+      opacity: 0.68;
+    }
+
+    /* =========================================================================
+       LAYOUT PRINCIPAL DE 3 ZONAS
+       ========================================================================= */
+    #app-body {
+      display: flex;
+      min-height: 100vh;
+      width: 100%;
+      position: relative;
+      background-color: var(--bg-cream);
+    }
+
+    /* Panel izquierdo de información */
+    #info-sidebar {
+      width: 280px;
+      min-width: 280px;
+      background-color: var(--bg-cream);
+      padding: 26px 24px 32px 32px;
+      position: relative;
+      flex-shrink: 0;
+      transition: width 0.5s var(--ease-smooth),
+                  min-width 0.5s var(--ease-smooth),
+                  padding 0.5s var(--ease-smooth),
+                  opacity 0.38s var(--ease-smooth);
+      z-index: 20;
+    }
+
+    body.transcription-open #info-sidebar {
+      width: 0;
+      min-width: 0;
+      padding-left: 0;
+      padding-right: 0;
+      opacity: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    #info-sidebar-inner {
+      width: 224px;
+    }
+
+    /* Botón discreto solo con ícono (« / ») de 32x32px */
+    #sidebar-toggle-btn {
+      position: fixed;
+      top: 22px;
+      left: 242px;
+      width: 32px;
+      height: 32px;
+      border-radius: 6px;
+      background-color: var(--bg-cream);
+      border: 1px solid #D5D0C3;
+      color: #2A2824;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      z-index: 40;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+      transition: left 0.5s var(--ease-smooth),
+                  background-color 0.2s ease,
+                  border-color 0.2s ease,
+                  color 0.2s ease;
+    }
+
+    #sidebar-toggle-btn:hover {
+      background-color: #F0ECE0;
+      border-color: var(--ink-border);
+      color: var(--ink-black);
+    }
+
+    body.transcription-open #sidebar-toggle-btn {
+      left: 14px;
+    }
+
+    #sidebar-toggle-icon {
+      transition: transform 0.45s var(--ease-smooth);
+    }
+
+    body.transcription-open #sidebar-toggle-icon {
+      transform: rotate(180deg);
+    }
+
+    /* =========================================================================
+       ESCENARIO CENTRAL + RECUADRO TRANSCRIPCIÓN
+       ========================================================================= */
+    #main-stage {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      padding: 28px 32px 24px 12px;
+      transition: padding-left 0.5s var(--ease-smooth), padding-right 0.5s var(--ease-smooth);
+    }
+
+    body.transcription-open #main-stage {
+      padding-left: 56px;
+      padding-right: 22px;
+    }
+
+    #workspace-row {
+      display: flex;
+      align-items: stretch;
+      gap: 0;
+      width: 100%;
+      transition: gap 0.5s var(--ease-smooth);
+    }
+
+    body.transcription-open #workspace-row {
+      gap: 18px;
+    }
+
+    /* Contenedor central del visor con borde fino negro (#1A1A1A) y esquinas redondeadas */
+    #viewer-frame {
+      flex: 1 1 auto;
+      min-width: 0;
+      background-color: var(--bg-cream);
+      border: 1px solid var(--ink-border);
+      border-radius: 14px;
+      padding: 22px 20px 18px 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      position: relative;
+      transition: flex-basis 0.5s var(--ease-smooth), padding 0.4s var(--ease-smooth);
+    }
+
+    body.transcription-open #viewer-frame {
+      flex: 1 1 58%;
+      padding: 18px 16px 14px 16px;
+    }
+
+    /* Fila de navegación (< + dos hojas + >) */
+    #spread-nav-row {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    /* Botones circulares laterales < y > */
+    .circle-nav-btn {
+      width: 34px;
+      height: 34px;
+      min-width: 34px;
+      border-radius: 9999px;
+      border: 1px solid var(--ink-border);
+      background-color: var(--bg-cream);
+      color: var(--ink-black);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background-color 0.2s ease, transform 0.15s ease;
+      flex-shrink: 0;
+    }
+
+    .circle-nav-btn:hover {
+      background-color: #ECE7D8;
+    }
+
+    .circle-nav-btn:active {
+      transform: scale(0.95);
+    }
+
+    /* Contenedor de las dos páginas abiertas lado a lado */
+    #spread-container {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    /* Selectores superiores de página */
+    .page-indicator {
+      padding: 4px 12px;
+      border-radius: 4px;
+      font-size: 12.5px;
+      font-weight: 500;
+      border: none;
+      background-color: #e5e5e5;
+      color: #111111;
+      cursor: pointer;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .page-indicator:hover {
+      background-color: #d6d6d6;
+    }
+
+    .page-indicator.is-active {
+      background-color: #111111;
+      color: #ffffff;
+    }
+
+    .page-indicator.is-active:hover {
+      background-color: #111111;
+    }
+
+    /* Dos hojas unidas por el lomo central */
+    #book-spread {
+      display: flex;
+      justify-content: center;
+      width: 100%;
+      max-width: 560px;
+      border: 1px solid var(--ink-border);
+      background-color: var(--paper-cream);
+      box-shadow: 0 4px 16px rgba(30, 24, 15, 0.08);
+    }
+
+    .notebook-sheet {
+      position: relative;
+      width: 50%;
+      aspect-ratio: 3 / 4.8;
+      background-color: var(--paper-cream);
+      overflow: hidden;
+      cursor: pointer;
+    }
+
+    .notebook-sheet.sheet-left {
+      border-right: 1px solid var(--ink-border);
+      box-shadow: inset -18px 0 22px -14px rgba(64, 48, 24, 0.26);
+    }
+
+    .notebook-sheet.sheet-right {
+      box-shadow: inset 18px 0 22px -14px rgba(64, 48, 24, 0.24);
+    }
+
+    /* Zonas interactivas sobre los croquis */
+    .manuscript-zone {
+      position: absolute;
+      border-radius: 3px;
+      border: 1px solid transparent;
+      background-color: transparent;
+      cursor: pointer;
+      z-index: 12;
+      transition: background-color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .manuscript-zone:hover {
+      background-color: rgba(249, 115, 22, 0.14);
+      border-color: rgba(234, 88, 12, 0.65);
+    }
+
+    .manuscript-zone.zone-focused {
+      background-color: rgba(249, 115, 22, 0.18);
+      border-color: rgba(234, 88, 12, 0.8);
+    }
+
+    /* Tira de miniaturas (Filmstrip) inferior */
+    #filmstrip-wrapper {
+      width: 100%;
+      max-width: 560px;
+      margin-top: 22px;
+      padding-top: 8px;
+    }
+
+    #filmstrip {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 10px;
+      scrollbar-width: thin;
+      scrollbar-color: #9e9b93 #e9e4d7;
+    }
+
+    #filmstrip::-webkit-scrollbar {
+      height: 7px;
+    }
+    #filmstrip::-webkit-scrollbar-track {
+      background: #e9e4d7;
+      border-radius: 9999px;
+    }
+    #filmstrip::-webkit-scrollbar-thumb {
+      background: #9e9b93;
+      border-radius: 9999px;
+    }
+
+    .thumb-spread {
+      display: flex;
+      width: 72px;
+      min-width: 72px;
+      height: 48px;
+      border: 1px solid #d7d0c0;
+      background-color: #efe2c4;
+      cursor: pointer;
+      overflow: hidden;
+      transition: border-color 0.2s ease, transform 0.15s ease;
+    }
+
+    .thumb-spread:hover {
+      border-color: #666;
+    }
+
+    .thumb-spread.is-current {
+      border: 1.5px solid #111111;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.15);
+    }
+
+    .thumb-half {
+      width: 50%;
+      height: 100%;
+      position: relative;
+    }
+    .thumb-half:first-child {
+      border-right: 1px solid rgba(26, 26, 26, 0.35);
+    }
+
+    /* =========================================================================
+       TERCER RECUADRO: TRANSCRIPCIÓN
+       ========================================================================= */
+    #transcription-panel {
+      width: 0;
+      opacity: 0;
+      height: min(82vh, 690px);
+      background-color: #ffffff;
+      border: 1px solid #d8d3c8;
+      border-radius: 12px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      pointer-events: none;
+      flex-shrink: 0;
+      position: sticky;
+      top: 24px;
+      transition: width 0.5s var(--ease-smooth), opacity 0.42s var(--ease-smooth);
+    }
+
+    body.transcription-open #transcription-panel {
+      width: clamp(340px, 39%, 520px);
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    #transcription-viewport {
+      position: relative;
+      flex: 1;
+      background-color: #f3f3f3;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    /* Borde a borde sin zonas grises al hacer zoom */
+    #transcription-viewport.is-zoomed {
+      cursor: grab;
+      padding: 0;
+    }
+
+    #transcription-viewport.is-dragging {
+      cursor: grabbing;
+    }
+
+    #doc-frame {
+      position: relative;
+      aspect-ratio: 3 / 4.2;
+      height: 100%;
+      max-width: 100%;
+      background-color: #ffffff;
+      border: 1px solid #e2e2e2;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
+      overflow: hidden;
+    }
+
+    #transcription-viewport.is-zoomed #doc-frame {
+      width: 100%;
+      height: 100%;
+      max-width: none;
+      aspect-ratio: auto;
+      border: none;
+      box-shadow: none;
+    }
+
+    #doc-sheet {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      background-color: #ffffff;
+      transform-origin: 0 0;
+      transition: transform 0.52s var(--ease-smooth);
+      will-change: transform;
+    }
+
+    #doc-sheet.no-transition {
+      transition: none !important;
+    }
+
+    .doc-block {
+      position: absolute;
+      padding: 4px 6px;
+      border-radius: 3px;
+      border: 1px solid transparent;
+      color: #1f1f1f;
+      cursor: pointer;
+      transition: background-color 0.25s ease, border-color 0.25s ease;
+    }
+
+    .doc-block:hover {
+      background-color: rgba(240, 238, 232, 0.65);
+    }
+
+    /* Resaltado paralelo en naranjo sincronizado con hover en vista completa */
+    .doc-block.hover-sync {
+      background-color: rgba(249, 115, 22, 0.14);
+      border-color: rgba(234, 88, 12, 0.65);
+    }
+
+    .doc-block.doc-focused {
+      background-color: rgba(249, 115, 22, 0.14);
+      border-color: rgba(234, 88, 12, 0.72);
+    }
+
+    .doc-sketch-box {
+      border: 1px dashed #c8c4bc;
+      background-color: #fafafa;
+      padding: 6px 8px;
+      border-radius: 3px;
+      font-family: 'Inter', sans-serif;
+      font-size: 8.5px;
+      font-style: italic;
+      color: #444444;
+      line-height: 1.4;
+    }
+
+    /* Responsivo */
+    @media (max-width: 1024px) {
+      #app-body {
+        flex-direction: column;
+      }
+      #info-sidebar {
+        width: 100%;
+        min-width: 100%;
+        padding: 20px;
+      }
+      #info-sidebar-inner {
+        width: 100%;
+      }
+      body.transcription-open #info-sidebar {
+        height: 0;
+        padding: 0;
+      }
+      #sidebar-toggle-btn {
+        top: 18px;
+        left: auto;
+        right: 20px;
+      }
+      body.transcription-open #sidebar-toggle-btn {
+        left: 14px;
+        right: auto;
+      }
+      #main-stage {
+        padding: 16px;
+      }
+      body.transcription-open #main-stage {
+        padding: 16px;
+      }
+      #workspace-row {
+        flex-direction: column;
+      }
+      body.transcription-open #transcription-panel {
+        width: 100%;
+        height: 540px;
+        position: relative;
+        top: 0;
+      }
+    }
+  </style>
 </head>
 <body>
 
@@ -119,7 +641,7 @@
 
             <div id="spread-container">
               <!-- Botones superiores de selección sincronizados -->
-              <div class="w-full max-w-[680px] grid grid-cols-2 mb-2.5 text-center">
+              <div class="w-full max-w-[560px] grid grid-cols-2 mb-2.5 text-center">
                 <div class="flex justify-center">
                   <button type="button" id="btn-page-8" class="page-indicator is-active" onclick="selectPage(8)">Página 8</button>
                 </div>
@@ -131,92 +653,14 @@
               <!-- DOS HOJAS ABIERTAS: PÁGINA 8 Y PÁGINA 9 -->
               <div id="book-spread">
 
-                <!-- PÁGINA 8 (Carilla verso - tinta azul) -->
+                <!-- PÁGINA 8 (Carilla verso) -->
                 <div id="sheet-8" class="notebook-sheet sheet-left" onclick="handleSheetClick(event, 8)">
-                  <svg viewBox="0 0 360 504" class="w-full h-full pointer-events-none select-none" xmlns="http://www.w3.org/2000/svg">
-                    <!-- Trazos fantasma de lápiz/fondo -->
-                    <g stroke="#b8b29e" fill="none" stroke-width="0.6" opacity="0.45">
-                      <rect x="220" y="34" width="66" height="60" />
-                      <line x1="253" y1="34" x2="253" y2="94" />
-                      <line x1="220" y1="64" x2="286" y2="64" />
-                      <rect x="190" y="135" width="90" height="72" />
-                    </g>
-
-                    <!-- ZONA 1 (p8-z1): Dos esquemas rotados superiores con ejes y flechas -->
-                    <g stroke="#233B7A" fill="none" stroke-width="0.95" stroke-linecap="round">
-                      <g transform="translate(88, 66) rotate(-26)">
-                        <rect x="-24" y="-18" width="48" height="36" />
-                        <line x1="-24" y1="0" x2="24" y2="0" />
-                        <line x1="0" y1="-18" x2="0" y2="18" />
-                        <rect x="-12" y="-10" width="20" height="14" stroke-width="1.2" />
-                      </g>
-                      <line x1="60" y1="40" x2="122" y2="92" stroke-dasharray="3,2" stroke-width="0.7" />
-                      <path d="M 102 36 L 106 32 L 108 38" stroke-width="0.8" />
-
-                      <g transform="translate(176, 86) rotate(24)">
-                        <rect x="-26" y="-20" width="52" height="40" />
-                        <line x1="-10" y1="-20" x2="-10" y2="20" />
-                        <line x1="-26" y1="4" x2="26" y2="4" />
-                        <circle cx="0" cy="-6" r="5" />
-                      </g>
-                      <path d="M 148 118 C 175 130, 210 120, 224 90" stroke-width="0.75" />
-                      <text x="208" y="88" fill="#233B7A" stroke="none" class="font-hand" font-size="11">E-1</text>
-                    </g>
-
-                    <!-- ZONA 2 (p8-z2): Corte/planta media izquierda -->
-                    <g stroke="#233B7A" fill="none" stroke-width="0.95">
-                      <rect x="64" y="146" width="52" height="34" />
-                      <line x1="64" y1="162" x2="116" y2="162" />
-                      <line x1="88" y1="146" x2="88" y2="180" />
-                      <path d="M 28 202 L 64 176 L 116 176" stroke-width="1.05" />
-                      <path d="M 32 206 L 62 184" stroke-width="0.75" />
-                    </g>
-
-                    <!-- ZONA 3 (p8-z3): Planta reticulada central e inferior izquierda -->
-                    <g stroke="#233B7A" fill="none" stroke-width="0.95">
-                      <rect x="60" y="218" width="58" height="44" />
-                      <rect x="74" y="230" width="24" height="20" stroke-width="1.15" />
-                      <line x1="60" y1="242" x2="118" y2="242" />
-                      <line x1="84" y1="218" x2="84" y2="262" />
-
-                      <rect x="138" y="220" width="48" height="42" />
-                      <line x1="138" y1="234" x2="186" y2="234" />
-                      <line x1="162" y1="220" x2="162" y2="262" />
-
-                      <!-- Planta cuadrada inferior izquierda -->
-                      <rect x="52" y="294" width="66" height="62" />
-                      <line x1="52" y1="324" x2="118" y2="324" />
-                      <line x1="85" y1="294" x2="85" y2="356" />
-                      <text x="16" y="348" fill="#233B7A" stroke="none" class="font-hand" font-size="11" transform="rotate(-90 16 348)">34 · 36</text>
-                    </g>
-
-                    <!-- ZONA 4 (p8-z4): Detalles de nudos y apoyos columna derecha -->
-                    <g stroke="#233B7A" fill="none" stroke-width="0.95">
-                      <!-- Nudo superior -->
-                      <rect x="192" y="292" width="32" height="14" />
-                      <circle cx="200" cy="299" r="3" />
-                      <circle cx="216" cy="299" r="3" />
-                      <line x1="196" y1="306" x2="196" y2="334" />
-                      <line x1="220" y1="306" x2="220" y2="334" />
-                      <!-- Nudo medio -->
-                      <rect x="200" y="352" width="22" height="24" />
-                      <line x1="200" y1="364" x2="222" y2="364" />
-                      <!-- Detalles de pilares inferiores -->
-                      <path d="M 192 406 L 192 448 M 204 406 L 204 448" />
-                      <ellipse cx="198" cy="404" rx="7" ry="4" />
-                      <path d="M 244 410 L 244 468 M 258 410 L 258 468" />
-                      <rect x="240" y="406" width="22" height="10" rx="2" />
-                      <path d="M 284 418 L 284 470 M 298 418 L 298 470" />
-                    </g>
-
-                    <!-- Sello de Archivo Histórico (tenue en esquina inferior izquierda) -->
-                    <g transform="translate(12, 434)" opacity="0.38">
-                      <rect x="0" y="0" width="66" height="58" fill="#f3ebd6" stroke="#8a7e64" stroke-width="0.6" />
-                      <text x="6" y="26" fill="#5e533e" font-family="Inter, sans-serif" font-size="14" font-weight="500">[ + ]]]]</text>
-                      <text x="6" y="40" fill="#5e533e" font-family="Inter, sans-serif" font-size="5.5">ARCHIVO HISTÓRICO</text>
-                      <text x="6" y="47" fill="#5e533e" font-family="Inter, sans-serif" font-size="5">JOSÉ VIAL ARMSTRONG</text>
-                    </g>
-                  </svg>
+                  <img
+                    src="pagina10.png"
+                    alt="Página 8 del cuaderno"
+                    class="absolute inset-0 w-full h-full object-contain pointer-events-none select-none"
+                    draggable="false"
+                  />
 
                   <!-- Zonas clicables Página 8 -->
                   <div class="manuscript-zone" data-page="8" data-zone="p8-z1" style="top: 6%; left: 10%; width: 58%; height: 20%;" onclick="handleZoneClick(event, 8, 'p8-z1')"></div>
@@ -225,118 +669,14 @@
                   <div class="manuscript-zone" data-page="8" data-zone="p8-z4" style="top: 56%; left: 50%; width: 42%; height: 38%;" onclick="handleZoneClick(event, 8, 'p8-z4')"></div>
                 </div>
 
-                <!-- PÁGINA 9 (Carilla recto - gran planta estructural en tinta roja y azul) -->
+                <!-- PÁGINA 9 (Carilla recto) -->
                 <div id="sheet-9" class="notebook-sheet sheet-right" onclick="handleSheetClick(event, 9)">
-                  <svg viewBox="0 0 360 504" class="w-full h-full pointer-events-none select-none" xmlns="http://www.w3.org/2000/svg">
-                    <!-- ZONA 1 (p9-z1): Gran planta estructural en tinta roja con nudos azules -->
-                    <g stroke="#B82925" fill="none" stroke-width="1.25">
-                      <!-- Perímetro estructural -->
-                      <rect x="34" y="102" width="212" height="196" stroke-width="0.9" stroke="#233B7A" />
-                      <!-- Vigas longitudinales y transversales rojas -->
-                      <line x1="34" y1="102" x2="246" y2="102" />
-                      <line x1="34" y1="202" x2="246" y2="202" />
-                      <line x1="34" y1="298" x2="246" y2="298" />
-
-                      <line x1="34" y1="102" x2="34" y2="298" stroke-width="1.6" />
-                      <line x1="88" y1="102" x2="88" y2="298" />
-                      <line x1="142" y1="102" x2="142" y2="298" stroke-width="1.5" />
-                      <line x1="196" y1="102" x2="196" y2="298" />
-                      <line x1="246" y1="102" x2="246" y2="298" stroke-width="1.5" />
-
-                      <!-- Retícula fina de cubiertas / cielo en esquina sup. izq. -->
-                      <g stroke-width="0.5" opacity="0.8">
-                        <line x1="34" y1="112" x2="142" y2="112" />
-                        <line x1="34" y1="122" x2="142" y2="122" />
-                        <line x1="34" y1="132" x2="142" y2="132" />
-                        <line x1="48" y1="102" x2="48" y2="136" />
-                        <line x1="62" y1="102" x2="62" y2="136" />
-                        <line x1="76" y1="102" x2="76" y2="136" />
-                      </g>
-
-                      <!-- Pilares / nudos en azul -->
-                      <g fill="#233B7A" stroke="#233B7A">
-                        <circle cx="34" cy="102" r="2.2" />
-                        <circle cx="88" cy="102" r="2.2" />
-                        <circle cx="142" cy="102" r="2.2" />
-                        <circle cx="196" cy="102" r="2.2" />
-                        <circle cx="246" cy="102" r="2.2" />
-                        <circle cx="34" cy="202" r="2.2" />
-                        <circle cx="88" cy="202" r="2.2" />
-                        <circle cx="142" cy="202" r="2.2" />
-                        <circle cx="196" cy="202" r="2.2" />
-                        <circle cx="246" cy="202" r="2.2" />
-                        <circle cx="34" cy="298" r="2.2" />
-                        <circle cx="88" cy="298" r="2.2" />
-                        <circle cx="142" cy="298" r="2.2" />
-                        <circle cx="196" cy="298" r="2.2" />
-                        <circle cx="246" cy="298" r="2.2" />
-                      </g>
-                    </g>
-
-                    <!-- ZONA 2 (p9-z2): Notas manuscritas azules y esquemas de apoyos (arriba derecha) -->
-                    <g fill="#233B7A" class="font-hand" font-size="10.5">
-                      <text x="262" y="64">Tablero tendría que</text>
-                      <text x="262" y="75">tener la estructura</text>
-                      <text x="262" y="86">alrededor; me interesa</text>
-                      <text x="262" y="97">más que descansen</text>
-                      <text x="262" y="108">sobre viga en lado</text>
-                      <text x="262" y="119">el paso de columnas</text>
-                      <text x="262" y="130">quedan desplazadas</text>
-                      <text x="262" y="141">hacia un lado.</text>
-                    </g>
-                    <!-- Pequeños esquemas rojos bajo la nota -->
-                    <g stroke="#B82925" fill="none" stroke-width="0.9">
-                      <line x1="264" y1="162" x2="314" y2="162" />
-                      <circle cx="272" cy="162" r="1.5" fill="#B82925" />
-                      <circle cx="306" cy="162" r="1.5" fill="#B82925" />
-                      <line x1="264" y1="178" x2="314" y2="178" />
-                      <line x1="264" y1="194" x2="314" y2="194" />
-                    </g>
-
-                    <!-- ZONA 3 (p9-z3): Planta de detalles y Leyenda (derecha media-baja) -->
-                    <g stroke="#B82925" fill="none" stroke-width="1">
-                      <rect x="278" y="238" width="38" height="34" />
-                      <line x1="278" y1="272" x2="316" y2="238" stroke-width="0.7" />
-                      <!-- Módulo inferior coloreado rojo/azul -->
-                      <rect x="276" y="302" width="44" height="44" />
-                      <rect x="294" y="318" width="12" height="12" fill="#233B7A" stroke="#233B7A" />
-                      <rect x="294" y="330" width="12" height="12" fill="#B82925" opacity="0.65" />
-                      <text x="252" y="328" fill="#B82925" stroke="none" class="font-hand" font-size="10">30x40</text>
-                    </g>
-                    <!-- Leyenda EST. PRINCIPAL / SECUNDARIA -->
-                    <g font-family="Inter, sans-serif" font-size="6.5" font-weight="600">
-                      <circle cx="268" cy="366" r="2.2" fill="#233B7A" />
-                      <text x="274" y="368" fill="#233B7A">ESTRUCTURA</text>
-                      <text x="274" y="375" fill="#233B7A">MAESTRA</text>
-                      <circle cx="268" cy="386" r="2.2" fill="#B82925" />
-                      <text x="274" y="388" fill="#B82925">ESTRUCTURA</text>
-                      <text x="274" y="395" fill="#B82925">SECUNDARIA</text>
-                    </g>
-
-                    <!-- ZONA 4 (p9-z4): Corte en perspectiva azul + cotas (parte inferior) -->
-                    <g stroke="#233B7A" fill="none" stroke-width="0.95">
-                      <rect x="52" y="382" width="76" height="44" />
-                      <line x1="52" y1="382" x2="128" y2="426" />
-                      <line x1="128" y1="382" x2="52" y2="426" />
-                      <path d="M 38 386 L 146 376" stroke-width="1.2" />
-                      <!-- Planta simple derecha -->
-                      <rect x="172" y="378" width="58" height="48" />
-                      <line x1="201" y1="442" x2="201" y2="492" />
-                      <line x1="168" y1="468" x2="234" y2="468" />
-                      <!-- Cotas -->
-                      <text x="118" y="458" fill="#233B7A" stroke="none" class="font-hand" font-size="11">205</text>
-                      <text x="118" y="470" fill="#233B7A" stroke="none" class="font-hand" font-size="11">180</text>
-                      <text x="118" y="482" fill="#233B7A" stroke="none" class="font-hand" font-size="11">49</text>
-                    </g>
-
-                    <!-- Sello de Archivo Histórico (tenue en esquina inferior izquierda) -->
-                    <g transform="translate(12, 434)" opacity="0.38">
-                      <rect x="0" y="0" width="66" height="58" fill="#f3ebd6" stroke="#8a7e64" stroke-width="0.6" />
-                      <text x="6" y="26" fill="#5e533e" font-family="Inter, sans-serif" font-size="14" font-weight="500">[ + ]]]]</text>
-                      <text x="6" y="40" fill="#5e533e" font-family="Inter, sans-serif" font-size="5.5">ARCHIVO HISTÓRICO</text>
-                      <text x="6" y="47" fill="#5e533e" font-family="Inter, sans-serif" font-size="5">JOSÉ VIAL ARMSTRONG</text>
-                    </g>
-                  </svg>
+                  <img
+                    src="pagina11.png"
+                    alt="Página 9 del cuaderno"
+                    class="absolute inset-0 w-full h-full object-contain pointer-events-none select-none"
+                    draggable="false"
+                  />
 
                   <!-- Zonas clicables Página 9 -->
                   <div class="manuscript-zone" data-page="9" data-zone="p9-z1" style="top: 19%; left: 7%; width: 63%; height: 41%;" onclick="handleZoneClick(event, 9, 'p9-z1')"></div>
@@ -347,8 +687,8 @@
 
               </div>
 
-              <!-- Enlaces subrayados AMPLIAR debajo de cada hoja (como en la segunda captura) -->
-              <div class="w-full max-w-[680px] grid grid-cols-2 mt-4 text-center">
+              <!-- Enlaces subrayados AMPLIAR debajo de cada hoja -->
+              <div class="w-full max-w-[560px] grid grid-cols-2 mt-4 text-center">
                 <button type="button" onclick="handleAmpliar(8)" class="inline-flex items-center justify-center gap-1.5 text-[12px] tracking-wide uppercase text-[#111111] hover:opacity-65 transition-opacity mx-auto">
                   <span class="editorial-link">AMPLIAR</span>
                   <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
@@ -463,7 +803,7 @@
 
       </div>
 
-      <!-- PIE DE PÁGINA INSTITUCIONAL (fiel a la segunda captura) -->
+      <!-- PIE DE PÁGINA INSTITUCIONAL -->
       <footer class="mt-6 flex items-center gap-3.5 text-[11.5px] text-[#6B6860] leading-snug max-w-[560px]">
         <div class="w-8 h-9 border border-[#b6b2a8] bg-white flex flex-col justify-between p-1 shrink-0">
           <div class="w-full h-1 bg-[#233B7A]"></div>
@@ -478,7 +818,484 @@
 
   </div>
 
-  <script src="script.js"></script>
+  <script>
+    /* =========================================================================
+       CONTENIDO DIPLOMÁTICO DE PÁGINA 8 Y PÁGINA 9 (Fabio Cruz, FCP 72 - C6)
+       ========================================================================= */
+    const TRANSCRIPTIONS = {
+      8: [
+        {
+          id: "p8-z1",
+          top: 6, left: 8, width: 84, height: 20,
+          zoom: 2.1,
+          html: `<div class="h-full flex flex-col justify-center">
+                   <div class="doc-sketch-box">
+                     <strong>[Esquemas rotados — tinta azul]</strong><br/>
+                     Dos estudios de emplazamiento en planta con ejes ortogonales y ángulo de giro.<br/>
+                     <span class="not-italic text-[#233B7A] mt-0.5 block">Anotación: «E-1»</span>
+                   </div>
+                 </div>`
+        },
+        {
+          id: "p8-z2",
+          top: 27, left: 8, width: 84, height: 15,
+          zoom: 2.15,
+          html: `<div class="h-full flex flex-col justify-center">
+                   <div class="doc-sketch-box">
+                     <strong>[Corte esquemático lateral]</strong><br/>
+                     Rampa de acceso y plano horizontal de apoyo en tinta azul.
+                   </div>
+                 </div>`
+        },
+        {
+          id: "p8-z3",
+          top: 43, left: 8, width: 52, height: 32,
+          zoom: 2.1,
+          html: `<div class="h-full flex flex-col justify-center">
+                   <div class="doc-sketch-box">
+                     <strong>[Plantas reticuladas]</strong><br/>
+                     Módulos cuadrados con subdivisión interior de pilares y vanos.<br/>
+                     <span class="not-italic text-[#233B7A] mt-1 block">Cota vertical al margen: <em>34 · 36</em></span>
+                   </div>
+                 </div>`
+        },
+        {
+          id: "p8-z4",
+          top: 56, left: 61, width: 33, height: 36,
+          zoom: 2.2,
+          html: `<div class="text-[8px] leading-[1.45] text-[#233B7A] border-l border-[#c8c4bc] pl-2">
+                   <strong>[Detalles de nudos y apoyos]</strong><br/><br/>
+                   • Unión doble de pilares<br/>
+                   • Encuentro de viga<br/>
+                   • 3 croquis de base y anclaje inferior
+                 </div>`
+        }
+      ],
+      9: [
+        {
+          id: "p9-z1",
+          top: 19, left: 7, width: 61, height: 41,
+          zoom: 2.0,
+          html: `<div class="h-full flex flex-col justify-center">
+                   <div class="doc-sketch-box">
+                     <strong>[Gran planta estructural — tinta roja y azul]</strong><br/>
+                     Trama de 4 × 2 crujías principales. Vigas longitudinales y transversales trazadas en rojo.<br/>
+                     15 pilares / nudos marcados con puntos en tinta azul.<br/>
+                     Trama de cielo / cubierta en esquina superior izquierda.
+                   </div>
+                 </div>`
+        },
+        {
+          id: "p9-z2",
+          top: 10, left: 70, width: 25, height: 32,
+          zoom: 2.25,
+          html: `<div class="text-[7.8px] leading-[1.42] text-[#233B7A] border-l border-[#d8cfc2] pl-1.5">
+                   Tablero tendría que tener la estructura alrededor; me interesa más que descansen sobre viga en lado el paso de columnas quedan desplazadas hacia un lado.
+                   <div class="mt-1.5 text-[7px] italic text-[#B82925]">[3 esquemas lineales de apoyo]</div>
+                 </div>`
+        },
+        {
+          id: "p9-z3",
+          top: 45, left: 68, width: 27, height: 36,
+          zoom: 2.2,
+          html: `<div class="text-[7.8px] leading-[1.45] text-[#1f1f1f]">
+                   <div class="doc-sketch-box mb-1.5">
+                     <strong>[Módulos de detalle]</strong><br/>
+                     Cuadrícula diagonal y núcleo coloreado. Cota: <em>30×40</em>
+                   </div>
+                   <div class="text-[7px] font-sans font-semibold text-[#233B7A]">● ESTRUCTURA MAESTRA</div>
+                   <div class="text-[7px] font-sans font-semibold text-[#B82925]">● ESTRUCTURA SECUNDARIA</div>
+                 </div>`
+        },
+        {
+          id: "p9-z4",
+          top: 72, left: 10, width: 58, height: 24,
+          zoom: 2.15,
+          html: `<div class="text-[8px] leading-[1.5] text-[#233B7A]">
+                   <strong>[Corte en perspectiva y cotas]</strong><br/>
+                   Estructura de cubierta inclinada con arriostramiento en cruz.<br/>
+                   <span class="font-sans text-[7.5px] text-[#333333]">Cotas numéricas: <strong>205 / 180 / 49</strong></span>
+                 </div>`
+        }
+      ]
+    };
 
+    /* =========================================================================
+       ESTADO DE LA APLICACIÓN
+       ========================================================================= */
+    const state = {
+      activePage: 8,
+      panelClosed: false,
+      activeZoneId: null,
+      zoom: 1,
+      tx: 0,
+      ty: 0,
+      isDragging: false,
+      dragStartX: 0,
+      dragStartY: 0,
+      dragStartTx: 0,
+      dragStartTy: 0
+    };
+
+    window.addEventListener("DOMContentLoaded", () => {
+      renderTranscription(state.activePage);
+      initPanInteractions();
+      initHoverSyncInteractions();
+
+      window.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && state.zoom > 1) {
+          resetZoom();
+        }
+      });
+
+      window.addEventListener("resize", () => {
+        if (state.panelClosed && state.activeZoneId) {
+          zoomToZone(state.activePage, state.activeZoneId, false);
+        } else if (state.zoom > 1) {
+          clampTransform();
+          applyTransform();
+        }
+      });
+    });
+
+    /* =========================================================================
+       RESALTADO PARALELO AL HACER HOVER (SOLO EN VISTA COMPLETA)
+       ========================================================================= */
+    function initHoverSyncInteractions() {
+      document.querySelectorAll(".manuscript-zone").forEach((zone) => {
+        zone.addEventListener("mouseenter", () => {
+          const pageNum = Number(zone.dataset.page);
+          const zoneId = zone.dataset.zone;
+          if (state.panelClosed && state.zoom <= 1 && pageNum === state.activePage) {
+            const docBlock = document.querySelector(`.doc-block[data-doc-id="${zoneId}"]`);
+            if (docBlock) {
+              docBlock.classList.add("hover-sync");
+            }
+          }
+        });
+
+        zone.addEventListener("mouseleave", () => {
+          clearHoverSync();
+        });
+      });
+    }
+
+    function clearHoverSync() {
+      document.querySelectorAll(".doc-block.hover-sync").forEach((el) => {
+        el.classList.remove("hover-sync");
+      });
+    }
+
+    /* =========================================================================
+       PLEGAR / DESPLEGAR PANEL IZQUIERDO
+       ========================================================================= */
+    function togglePanel(forceClosed) {
+      const next = typeof forceClosed === "boolean" ? forceClosed : !state.panelClosed;
+      state.panelClosed = next;
+      document.body.classList.toggle("transcription-open", next);
+      if (!next) {
+        clearHoverSync();
+      }
+    }
+
+    /* =========================================================================
+       SELECCIONAR PÁGINA ACTIVA (8 o 9)
+       ========================================================================= */
+    function selectPage(pageNum) {
+      clearHoverSync();
+
+      if (state.activePage !== pageNum) {
+        state.activePage = pageNum;
+        state.activeZoneId = null;
+        resetZoom();
+        renderTranscription(pageNum);
+      }
+
+      document.getElementById("meta-page-title").textContent = `PÁGINA ${pageNum} DE 81`;
+      document.getElementById("meta-carilla").textContent = pageNum === 8 ? "Carilla verso" : "Carilla recto";
+
+      document.getElementById("btn-page-8").classList.toggle("is-active", pageNum === 8);
+      document.getElementById("btn-page-9").classList.toggle("is-active", pageNum === 9);
+
+      const tab8 = document.getElementById("tab-trans-8");
+      const tab9 = document.getElementById("tab-trans-9");
+      tab8.className = pageNum === 8
+        ? "px-3 py-1 rounded-[4px] bg-[#111111] text-white font-medium transition-colors"
+        : "px-3 py-1 rounded-[4px] bg-[#e5e5e5] text-[#111111] hover:bg-[#d6d6d6] font-medium transition-colors";
+      tab9.className = pageNum === 9
+        ? "px-3 py-1 rounded-[4px] bg-[#111111] text-white font-medium transition-colors"
+        : "px-3 py-1 rounded-[4px] bg-[#e5e5e5] text-[#111111] hover:bg-[#d6d6d6] font-medium transition-colors";
+    }
+
+    /* =========================================================================
+       BOTÓN AMPLIAR DEBAJO DE CADA HOJA
+       ========================================================================= */
+    function handleAmpliar(pageNum) {
+      selectPage(pageNum);
+      if (!state.panelClosed) {
+        togglePanel(true);
+      }
+      resetZoom();
+    }
+
+    /* =========================================================================
+       RENDERIZAR HOJA DE TRANSCRIPCIÓN
+       ========================================================================= */
+    function renderTranscription(pageNum) {
+      const docSheet = document.getElementById("doc-sheet");
+      const blocks = TRANSCRIPTIONS[pageNum] || [];
+      docSheet.innerHTML = blocks.map((b) => `
+        <div
+          class="doc-block ${state.activeZoneId === b.id ? 'doc-focused' : ''}"
+          data-doc-id="${b.id}"
+          style="top: ${b.top}%; left: ${b.left}%; width: ${b.width}%; height: ${b.height}%;"
+          onclick="handleDocBlockClick(event, ${pageNum}, '${b.id}')"
+        >
+          ${b.html}
+        </div>
+      `).join("");
+    }
+
+    /* =========================================================================
+       CLIC EN SECCIÓN DE LA PÁGINA ORIGINAL
+       ========================================================================= */
+    function handleZoneClick(event, pageNum, zoneId) {
+      event.stopPropagation();
+      clearHoverSync();
+
+      const wasOpen = !state.panelClosed;
+
+      if (state.panelClosed && state.activePage === pageNum && state.activeZoneId === zoneId && state.zoom > 1) {
+        resetZoom();
+        return;
+      }
+
+      if (state.activePage !== pageNum) {
+        selectPage(pageNum);
+      }
+
+      if (wasOpen) {
+        togglePanel(true);
+        setTimeout(() => {
+          zoomToZone(pageNum, zoneId, true);
+        }, 420);
+      } else {
+        zoomToZone(pageNum, zoneId, true);
+      }
+    }
+
+    function handleSheetClick(event, pageNum) {
+      clearHoverSync();
+      const sheetEl = document.getElementById(`sheet-${pageNum}`);
+      const rect = sheetEl.getBoundingClientRect();
+      const xPct = ((event.clientX - rect.left) / rect.width) * 100;
+      const yPct = ((event.clientY - rect.top) / rect.height) * 100;
+      const wasOpen = !state.panelClosed;
+
+      if (state.activePage !== pageNum) {
+        selectPage(pageNum);
+      }
+
+      clearHighlights();
+
+      if (wasOpen) {
+        togglePanel(true);
+        setTimeout(() => {
+          zoomToPoint(xPct, yPct, 1.9, true);
+        }, 420);
+      } else {
+        zoomToPoint(xPct, yPct, 1.9, true);
+      }
+    }
+
+    function handleDocBlockClick(event, pageNum, zoneId) {
+      event.stopPropagation();
+      if (state.isDragging) return;
+      if (state.activeZoneId === zoneId && state.zoom > 1) {
+        resetZoom();
+      } else {
+        zoomToZone(pageNum, zoneId, true);
+      }
+    }
+
+    /* =========================================================================
+       PAN & ZOOM DE BORDE A BORDE EN LA TRANSCRIPCIÓN
+       ========================================================================= */
+    function zoomToZone(pageNum, zoneId, animate = true) {
+      clearHoverSync();
+      const block = (TRANSCRIPTIONS[pageNum] || []).find((b) => b.id === zoneId);
+      if (!block) return;
+
+      state.activeZoneId = zoneId;
+      highlightZone(zoneId);
+
+      const cx = block.left + block.width / 2;
+      const cy = block.top + block.height / 2;
+      zoomToPoint(cx, cy, block.zoom || 2.0, animate);
+    }
+
+    function zoomToPoint(cxPct, cyPct, scale, animate = true) {
+      clearHoverSync();
+      const viewport = document.getElementById("transcription-viewport");
+      const frame = document.getElementById("doc-frame");
+      const sheet = document.getElementById("doc-sheet");
+
+      viewport.classList.toggle("is-zoomed", scale > 1);
+
+      const W = frame.clientWidth;
+      const H = frame.clientHeight;
+      if (!W || !H) return;
+
+      const px = (cxPct / 100) * W;
+      const py = (cyPct / 100) * H;
+
+      state.zoom = scale;
+      state.tx = W / 2 - px * scale;
+      state.ty = H / 2 - py * scale;
+      clampTransform();
+
+      if (!animate) sheet.classList.add("no-transition");
+      applyTransform();
+      if (!animate) {
+        void sheet.offsetWidth;
+        sheet.classList.remove("no-transition");
+      }
+    }
+
+    function clampTransform() {
+      const frame = document.getElementById("doc-frame");
+      const W = frame.clientWidth;
+      const H = frame.clientHeight;
+      const S = state.zoom;
+
+      if (S <= 1) {
+        state.tx = 0;
+        state.ty = 0;
+        return;
+      }
+
+      const minTx = W * (1 - S);
+      const minTy = H * (1 - S);
+      state.tx = Math.min(0, Math.max(minTx, state.tx));
+      state.ty = Math.min(0, Math.max(minTy, state.ty));
+    }
+
+    function applyTransform() {
+      const sheet = document.getElementById("doc-sheet");
+      const viewport = document.getElementById("transcription-viewport");
+      const pctLabel = document.getElementById("zoom-pct-label");
+
+      sheet.style.transform = `translate(${state.tx}px, ${state.ty}px) scale(${state.zoom})`;
+      pctLabel.textContent = `${Math.round(state.zoom * 100)}%`;
+      viewport.classList.toggle("is-zoomed", state.zoom > 1);
+    }
+
+    function resetZoom() {
+      state.zoom = 1;
+      state.tx = 0;
+      state.ty = 0;
+      state.activeZoneId = null;
+      clearHighlights();
+      applyTransform();
+    }
+
+    function highlightZone(zoneId) {
+      clearHighlights();
+      const orig = document.querySelector(`.manuscript-zone[data-zone="${zoneId}"]`);
+      const doc = document.querySelector(`.doc-block[data-doc-id="${zoneId}"]`);
+      if (orig) orig.classList.add("zone-focused");
+      if (doc) doc.classList.add("doc-focused");
+    }
+
+    function clearHighlights() {
+      document.querySelectorAll(".manuscript-zone.zone-focused").forEach((el) => el.classList.remove("zone-focused"));
+      document.querySelectorAll(".doc-block.doc-focused").forEach((el) => el.classList.remove("doc-focused"));
+    }
+
+    /* =========================================================================
+       ARRASTRE (PANNING), DOBLE CLIC Y ZOOM CON RUEDA DEL MOUSE
+       ========================================================================= */
+    function initPanInteractions() {
+      const viewport = document.getElementById("transcription-viewport");
+      const sheet = document.getElementById("doc-sheet");
+      let moved = false;
+
+      viewport.addEventListener("dblclick", () => {
+        if (state.zoom > 1) {
+          resetZoom();
+        }
+      });
+
+      viewport.addEventListener("wheel", (e) => {
+        e.preventDefault();
+        clearHoverSync();
+        const frame = document.getElementById("doc-frame");
+
+        const delta = e.deltaY < 0 ? 0.2 : -0.2;
+        const nextZoom = Math.min(3, Math.max(1, +(state.zoom + delta).toFixed(2)));
+        if (nextZoom === state.zoom) return;
+
+        if (nextZoom <= 1) {
+          resetZoom();
+          return;
+        }
+
+        if (state.zoom <= 1) {
+          viewport.classList.add("is-zoomed");
+        }
+
+        const rect = frame.getBoundingClientRect();
+        const cursorX = e.clientX - rect.left;
+        const cursorY = e.clientY - rect.top;
+
+        const ratio = nextZoom / state.zoom;
+        state.tx = cursorX - (cursorX - state.tx) * ratio;
+        state.ty = cursorY - (cursorY - state.ty) * ratio;
+        state.zoom = nextZoom;
+        clampTransform();
+        applyTransform();
+      }, { passive: false });
+
+      viewport.addEventListener("mousedown", (e) => {
+        if (state.zoom <= 1) return;
+        state.isDragging = false;
+        moved = false;
+        state.dragStartX = e.clientX;
+        state.dragStartY = e.clientY;
+        state.dragStartTx = state.tx;
+        state.dragStartTy = state.ty;
+
+        const onMove = (ev) => {
+          const dx = ev.clientX - state.dragStartX;
+          const dy = ev.clientY - state.dragStartY;
+          if (Math.abs(dx) > 3 || Math.abs(dy) > 3) {
+            moved = true;
+            state.isDragging = true;
+            viewport.classList.add("is-dragging");
+            sheet.classList.add("no-transition");
+          }
+          if (moved) {
+            state.tx = state.dragStartTx + dx;
+            state.ty = state.dragStartTy + dy;
+            clampTransform();
+            applyTransform();
+          }
+        };
+
+        const onUp = () => {
+          window.removeEventListener("mousemove", onMove);
+          window.removeEventListener("mouseup", onUp);
+          viewport.classList.remove("is-dragging");
+          sheet.classList.remove("no-transition");
+          if (moved) {
+            setTimeout(() => { state.isDragging = false; }, 50);
+          }
+        };
+
+        window.addEventListener("mousemove", onMove);
+        window.addEventListener("mouseup", onUp);
+      });
+    }
+  </script>
 </body>
 </html>
