@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cuadernograma — FCP 72 - C6. Ciudad Abierta-Vestal · Página 8 de 81</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter (UI), Newsreader (Editorial), Lora (Transcripción), Caveat (Manuscrito) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;500;600;700&family=Inter:wght@400;500;600&family=Lora:ital,wght@0,400;0,500;1,400&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="styles.css" />
+
+</head>
+<body>
+
+  <!-- BOTÓN DISCRETO SOLO CON ÍCONO (« / ») PARA PLEGAR/DESPLEGAR EL PANEL -->
+  <button
+    id="sidebar-toggle-btn"
+    type="button"
+    onclick="togglePanel()"
+    aria-label="Plegar o desplegar panel de información"
+    title="Alternar panel de información"
+  >
+    <svg id="sidebar-toggle-icon" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <polyline points="11 17 6 12 11 7"></polyline>
+      <polyline points="18 17 13 12 18 7"></polyline>
+    </svg>
+  </button>
+
+  <div id="app-body">
+
+    <!-- 1. PANEL IZQUIERDO: METADATOS ORIGINALES DE CUADERNOGRAMA -->
+    <aside id="info-sidebar" aria-label="Información de la página">
+      <div id="info-sidebar-inner">
+        <a href="#" onclick="return false;" class="inline-flex items-center gap-2 text-[12px] tracking-wide uppercase text-[#111111] hover:opacity-65 transition-opacity">
+          <span>←</span> VOLVER
+        </a>
+
+        <div class="mt-8">
+          <div class="text-[11px] uppercase tracking-wider text-[#6B6860] leading-snug">
+            CUADERNO
+            <a href="#" onclick="return false;" class="editorial-link text-[#111111] font-normal">FCP 72 - C6. CIUDAD ABIERTA-VESTAL</a>
+          </div>
+
+          <h1 id="meta-page-title" class="text-[28px] leading-[1.12] tracking-tight font-medium text-[#111111] mt-2 uppercase">
+            PÁGINA 8 DE 81
+          </h1>
+
+          <div class="text-[11.5px] uppercase tracking-wider text-[#6B6860] mt-2.5">
+            AUTOR
+            <a href="#" onclick="return false;" class="editorial-link text-[#111111]">FABIO CRUZ</a>
+          </div>
+        </div>
+
+        <hr class="my-6 border-[#E5E0D4]" />
+
+        <h2 class="text-[11.5px] font-semibold uppercase tracking-wider text-[#111111] mb-4">
+          INFORMACIÓN DE LA PÁGINA
+        </h2>
+
+        <dl class="space-y-4 text-[13px]">
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <dt class="text-[10px] uppercase tracking-wider text-[#6B6860]">CUALIDAD</dt>
+              <dd class="text-[#111111] mt-0.5">Interior</dd>
+            </div>
+            <div>
+              <dt class="text-[10px] uppercase tracking-wider text-[#6B6860]">CARILLA</dt>
+              <dd id="meta-carilla" class="text-[#111111] mt-0.5">Carilla verso</dd>
+            </div>
+          </div>
+
+          <div>
+            <dt class="text-[10px] uppercase tracking-wider text-[#6B6860]">AÑO</dt>
+            <dd class="text-[#111111] mt-0.5">1972</dd>
+          </div>
+
+          <div>
+            <dt class="text-[10px] uppercase tracking-wider text-[#6B6860]">LENGUAJE DE CONTENIDO</dt>
+            <dd class="mt-1 flex items-center gap-3 text-[#111111]">
+              <a href="#" onclick="return false;" class="editorial-link">Dibujo</a>
+              <a href="#" onclick="return false;" class="editorial-link">Numérico</a>
+            </dd>
+          </div>
+
+          <div>
+            <dt class="text-[10px] uppercase tracking-wider text-[#6B6860]">ÁREAS</dt>
+            <dd class="mt-1 text-[#111111]">
+              <a href="#" onclick="return false;" class="editorial-link">Proyectual</a>
+            </dd>
+          </div>
+        </dl>
+
+        <div class="mt-8">
+          <a href="#" onclick="return false;" class="inline-flex items-center gap-1.5 text-[13px] text-[#111111] editorial-link">
+            Ver en Casiopea <span class="text-[11px]">↗</span>
+          </a>
+        </div>
+      </div>
+    </aside>
+
+    <!-- 2. ESCENARIO PRINCIPAL -->
+    <main id="main-stage">
+      <div id="workspace-row">
+
+        <!-- CONTENEDOR CENTRAL DEL VISOR -->
+        <section id="viewer-frame" aria-label="Visor de páginas del cuaderno">
+
+          <div id="spread-nav-row">
+            <!-- Botón circular anterior -->
+            <button type="button" class="circle-nav-btn" aria-label="Pliego anterior" onclick="selectPage(8)">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="15 18 9 12 15 6"></polyline>
+              </svg>
+            </button>
+
+            <div id="spread-container">
+              <!-- Botones superiores de selección sincronizados -->
+              <div class="w-full max-w-[680px] grid grid-cols-2 mb-2.5 text-center">
+                <div class="flex justify-center">
+                  <button type="button" id="btn-page-8" class="page-indicator is-active" onclick="selectPage(8)">Página 8</button>
+                </div>
+                <div class="flex justify-center">
+                  <button type="button" id="btn-page-9" class="page-indicator" onclick="selectPage(9)">Página 9</button>
+                </div>
+              </div>
+
+              <!-- DOS HOJAS ABIERTAS: PÁGINA 8 Y PÁGINA 9 -->
+              <div id="book-spread">
+
+                <!-- PÁGINA 8 (Carilla verso - tinta azul) -->
+                <div id="sheet-8" class="notebook-sheet sheet-left" onclick="handleSheetClick(event, 8)">
+                  <svg viewBox="0 0 360 504" class="w-full h-full pointer-events-none select-none" xmlns="http://www.w3.org/2000/svg">
+                    <!-- Trazos fantasma de lápiz/fondo -->
+                    <g stroke="#b8b29e" fill="none" stroke-width="0.6" opacity="0.45">
+                      <rect x="220" y="34" width="66" height="60" />
+                      <line x1="253" y1="34" x2="253" y2="94" />
+                      <line x1="220" y1="64" x2="286" y2="64" />
+                      <rect x="190" y="135" width="90" height="72" />
+                    </g>
+
+                    <!-- ZONA 1 (p8-z1): Dos esquemas rotados superiores con ejes y flechas -->
+                    <g stroke="#233B7A" fill="none" stroke-width="0.95" stroke-linecap="round">
+                      <g transform="translate(88, 66) rotate(-26)">
+                        <rect x="-24" y="-18" width="48" height="36" />
+                        <line x1="-24" y1="0" x2="24" y2="0" />
+                        <line x1="0" y1="-18" x2="0" y2="18" />
+                        <rect x="-12" y="-10" width="20" height="14" stroke-width="1.2" />
+                      </g>
+                      <line x1="60" y1="40" x2="122" y2="92" stroke-dasharray="3,2" stroke-width="0.7" />
+                      <path d="M 102 36 L 106 32 L 108 38" stroke-width="0.8" />
+
+                      <g transform="translate(176, 86) rotate(24)">
+                        <rect x="-26" y="-20" width="52" height="40" />
+                        <line x1="-10" y1="-20" x2="-10" y2="20" />
+                        <line x1="-26" y1="4" x2="26" y2="4" />
+                        <circle cx="0" cy="-6" r="5" />
+                      </g>
+                      <path d="M 148 118 C 175 130, 210 120, 224 90" stroke-width="0.75" />
+                      <text x="208" y="88" fill="#233B7A" stroke="none" class="font-hand" font-size="11">E-1</text>
+                    </g>
+
+                    <!-- ZONA 2 (p8-z2): Corte/planta media izquierda -->
+                    <g stroke="#233B7A" fill="none" stroke-width="0.95">
+                      <rect x="64" y="146" width="52" height="34" />
+                      <line x1="64" y1="162" x2="116" y2="162" />
+                      <line x1="88" y1="146" x2="88" y2="180" />
+                      <path d="M 28 202 L 64 176 L 116 176" stroke-width="1.05" />
+                      <path d="M 32 206 L 62 184" stroke-width="0.75" />
+                    </g>
+
+                    <!-- ZONA 3 (p8-z3): Planta reticulada central e inferior izquierda -->
+                    <g stroke="#233B7A" fill="none" stroke-width="0.95">
+                      <rect x="60" y="218" width="58" height="44" />
+                      <rect x="74" y="230" width="24" height="20" stroke-width="1.15" />
+                      <line x1="60" y1="242" x2="118" y2="242" />
+                      <line x1="84" y1="218" x2="84" y2="262" />
+
+                      <rect x="138" y="220" width="48" height="42" />
+                      <line x1="138" y1="234" x2="186" y2="234" />
+                      <line x1="162" y1="220" x2="162" y2="262" />
+
+                      <!-- Planta cuadrada inferior izquierda -->
+                      <rect x="52" y="294" width="66" height="62" />
+                      <line x1="52" y1="324" x2="118" y2="324" />
+                      <line x1="85" y1="294" x2="85" y2="356" />
+                      <text x="16" y="348" fill="#233B7A" stroke="none" class="font-hand" font-size="11" transform="rotate(-90 16 348)">34 · 36</text>
+                    </g>
+
+                    <!-- ZONA 4 (p8-z4): Detalles de nudos y apoyos columna derecha -->
+                    <g stroke="#233B7A" fill="none" stroke-width="0.95">
+                      <!-- Nudo superior -->
+                      <rect x="192" y="292" width="32" height="14" />
+                      <circle cx="200" cy="299" r="3" />
+                      <circle cx="216" cy="299" r="3" />
+                      <line x1="196" y1="306" x2="196" y2="334" />
+                      <line x1="220" y1="306" x2="220" y2="334" />
+                      <!-- Nudo medio -->
+                      <rect x="200" y="352" width="22" height="24" />
+                      <line x1="200" y1="364" x2="222" y2="364" />
+                      <!-- Detalles de pilares inferiores -->
+                      <path d="M 192 406 L 192 448 M 204 406 L 204 448" />
+                      <ellipse cx="198" cy="404" rx="7" ry="4" />
+                      <path d="M 244 410 L 244 468 M 258 410 L 258 468" />
+                      <rect x="240" y="406" width="22" height="10" rx="2" />
+                      <path d="M 284 418 L 284 470 M 298 418 L 298 470" />
+                    </g>
+
+                    <!-- Sello de Archivo Histórico (tenue en esquina inferior izquierda) -->
+                    <g transform="translate(12, 434)" opacity="0.38">
+                      <rect x="0" y="0" width="66" height="58" fill="#f3ebd6" stroke="#8a7e64" stroke-width="0.6" />
+                      <text x="6" y="26" fill="#5e533e" font-family="Inter, sans-serif" font-size="14" font-weight="500">[ + ]]]]</text>
+                      <text x="6" y="40" fill="#5e533e" font-family="Inter, sans-serif" font-size="5.5">ARCHIVO HISTÓRICO</text>
+                      <text x="6" y="47" fill="#5e533e" font-family="Inter, sans-serif" font-size="5">JOSÉ VIAL ARMSTRONG</text>
+                    </g>
+                  </svg>
+
+                  <!-- Zonas clicables Página 8 -->
+                  <div class="manuscript-zone" data-page="8" data-zone="p8-z1" style="top: 6%; left: 10%; width: 58%; height: 20%;" onclick="handleZoneClick(event, 8, 'p8-z1')"></div>
+                  <div class="manuscript-zone" data-page="8" data-zone="p8-z2" style="top: 27%; left: 6%; width: 42%; height: 15%;" onclick="handleZoneClick(event, 8, 'p8-z2')"></div>
+                  <div class="manuscript-zone" data-page="8" data-zone="p8-z3" style="top: 43%; left: 6%; width: 48%; height: 32%;" onclick="handleZoneClick(event, 8, 'p8-z3')"></div>
+                  <div class="manuscript-zone" data-page="8" data-zone="p8-z4" style="top: 56%; left: 50%; width: 42%; height: 38%;" onclick="handleZoneClick(event, 8, 'p8-z4')"></div>
+                </div>
+
+                <!-- PÁGINA 9 (Carilla recto - gran planta estructural en tinta roja y azul) -->
+                <div id="sheet-9" class="notebook-sheet sheet-right" onclick="handleSheetClick(event, 9)">
+                  <svg viewBox="0 0 360 504" class="w-full h-full pointer-events-none select-none" xmlns="http://www.w3.org/2000/svg">
+                    <!-- ZONA 1 (p9-z1): Gran planta estructural en tinta roja con nudos azules -->
+                    <g stroke="#B82925" fill="none" stroke-width="1.25">
+                      <!-- Perímetro estructural -->
+                      <rect x="34" y="102" width="212" height="196" stroke-width="0.9" stroke="#233B7A" />
+                      <!-- Vigas longitudinales y transversales rojas -->
+                      <line x1="34" y1="102" x2="246" y2="102" />
+                      <line x1="34" y1="202" x2="246" y2="202" />
+                      <line x1="34" y1="298" x2="246" y2="298" />
+
+                      <line x1="34" y1="102" x2="34" y2="298" stroke-width="1.6" />
+                      <line x1="88" y1="102" x2="88" y2="298" />
+                      <line x1="142" y1="102" x2="142" y2="298" stroke-width="1.5" />
+                      <line x1="196" y1="102" x2="196" y2="298" />
+                      <line x1="246" y1="102" x2="246" y2="298" stroke-width="1.5" />
+
+                      <!-- Retícula fina de cubiertas / cielo en esquina sup. izq. -->
+                      <g stroke-width="0.5" opacity="0.8">
+                        <line x1="34" y1="112" x2="142" y2="112" />
+                        <line x1="34" y1="122" x2="142" y2="122" />
+                        <line x1="34" y1="132" x2="142" y2="132" />
+                        <line x1="48" y1="102" x2="48" y2="136" />
+                        <line x1="62" y1="102" x2="62" y2="136" />
+                        <line x1="76" y1="102" x2="76" y2="136" />
+                      </g>
+
+                      <!-- Pilares / nudos en azul -->
+                      <g fill="#233B7A" stroke="#233B7A">
+                        <circle cx="34" cy="102" r="2.2" />
+                        <circle cx="88" cy="102" r="2.2" />
+                        <circle cx="142" cy="102" r="2.2" />
+                        <circle cx="196" cy="102" r="2.2" />
+                        <circle cx="246" cy="102" r="2.2" />
+                        <circle cx="34" cy="202" r="2.2" />
+                        <circle cx="88" cy="202" r="2.2" />
+                        <circle cx="142" cy="202" r="2.2" />
+                        <circle cx="196" cy="202" r="2.2" />
+                        <circle cx="246" cy="202" r="2.2" />
+                        <circle cx="34" cy="298" r="2.2" />
+                        <circle cx="88" cy="298" r="2.2" />
+                        <circle cx="142" cy="298" r="2.2" />
+                        <circle cx="196" cy="298" r="2.2" />
+                        <circle cx="246" cy="298" r="2.2" />
+                      </g>
+                    </g>
+
+                    <!-- ZONA 2 (p9-z2): Notas manuscritas azules y esquemas de apoyos (arriba derecha) -->
+                    <g fill="#233B7A" class="font-hand" font-size="10.5">
+                      <text x="262" y="64">Tablero tendría que</text>
+                      <text x="262" y="75">tener la estructura</text>
+                      <text x="262" y="86">alrededor; me interesa</text>
+                      <text x="262" y="97">más que descansen</text>
+                      <text x="262" y="108">sobre viga en lado</text>
+                      <text x="262" y="119">el paso de columnas</text>
+                      <text x="262" y="130">quedan desplazadas</text>
+                      <text x="262" y="141">hacia un lado.</text>
+                    </g>
+                    <!-- Pequeños esquemas rojos bajo la nota -->
+                    <g stroke="#B82925" fill="none" stroke-width="0.9">
+                      <line x1="264" y1="162" x2="314" y2="162" />
+                      <circle cx="272" cy="162" r="1.5" fill="#B82925" />
+                      <circle cx="306" cy="162" r="1.5" fill="#B82925" />
+                      <line x1="264" y1="178" x2="314" y2="178" />
+                      <line x1="264" y1="194" x2="314" y2="194" />
+                    </g>
+
+                    <!-- ZONA 3 (p9-z3): Planta de detalles y Leyenda (derecha media-baja) -->
+                    <g stroke="#B82925" fill="none" stroke-width="1">
+                      <rect x="278" y="238" width="38" height="34" />
+                      <line x1="278" y1="272" x2="316" y2="238" stroke-width="0.7" />
+                      <!-- Módulo inferior coloreado rojo/azul -->
+                      <rect x="276" y="302" width="44" height="44" />
+                      <rect x="294" y="318" width="12" height="12" fill="#233B7A" stroke="#233B7A" />
+                      <rect x="294" y="330" width="12" height="12" fill="#B82925" opacity="0.65" />
+                      <text x="252" y="328" fill="#B82925" stroke="none" class="font-hand" font-size="10">30x40</text>
+                    </g>
+                    <!-- Leyenda EST. PRINCIPAL / SECUNDARIA -->
+                    <g font-family="Inter, sans-serif" font-size="6.5" font-weight="600">
+                      <circle cx="268" cy="366" r="2.2" fill="#233B7A" />
+                      <text x="274" y="368" fill="#233B7A">ESTRUCTURA</text>
+                      <text x="274" y="375" fill="#233B7A">MAESTRA</text>
+                      <circle cx="268" cy="386" r="2.2" fill="#B82925" />
+                      <text x="274" y="388" fill="#B82925">ESTRUCTURA</text>
+                      <text x="274" y="395" fill="#B82925">SECUNDARIA</text>
+                    </g>
+
+                    <!-- ZONA 4 (p9-z4): Corte en perspectiva azul + cotas (parte inferior) -->
+                    <g stroke="#233B7A" fill="none" stroke-width="0.95">
+                      <rect x="52" y="382" width="76" height="44" />
+                      <line x1="52" y1="382" x2="128" y2="426" />
+                      <line x1="128" y1="382" x2="52" y2="426" />
+                      <path d="M 38 386 L 146 376" stroke-width="1.2" />
+                      <!-- Planta simple derecha -->
+                      <rect x="172" y="378" width="58" height="48" />
+                      <line x1="201" y1="442" x2="201" y2="492" />
+                      <line x1="168" y1="468" x2="234" y2="468" />
+                      <!-- Cotas -->
+                      <text x="118" y="458" fill="#233B7A" stroke="none" class="font-hand" font-size="11">205</text>
+                      <text x="118" y="470" fill="#233B7A" stroke="none" class="font-hand" font-size="11">180</text>
+                      <text x="118" y="482" fill="#233B7A" stroke="none" class="font-hand" font-size="11">49</text>
+                    </g>
+
+                    <!-- Sello de Archivo Histórico (tenue en esquina inferior izquierda) -->
+                    <g transform="translate(12, 434)" opacity="0.38">
+                      <rect x="0" y="0" width="66" height="58" fill="#f3ebd6" stroke="#8a7e64" stroke-width="0.6" />
+                      <text x="6" y="26" fill="#5e533e" font-family="Inter, sans-serif" font-size="14" font-weight="500">[ + ]]]]</text>
+                      <text x="6" y="40" fill="#5e533e" font-family="Inter, sans-serif" font-size="5.5">ARCHIVO HISTÓRICO</text>
+                      <text x="6" y="47" fill="#5e533e" font-family="Inter, sans-serif" font-size="5">JOSÉ VIAL ARMSTRONG</text>
+                    </g>
+                  </svg>
+
+                  <!-- Zonas clicables Página 9 -->
+                  <div class="manuscript-zone" data-page="9" data-zone="p9-z1" style="top: 19%; left: 7%; width: 63%; height: 41%;" onclick="handleZoneClick(event, 9, 'p9-z1')"></div>
+                  <div class="manuscript-zone" data-page="9" data-zone="p9-z2" style="top: 10%; left: 70%; width: 26%; height: 32%;" onclick="handleZoneClick(event, 9, 'p9-z2')"></div>
+                  <div class="manuscript-zone" data-page="9" data-zone="p9-z3" style="top: 45%; left: 68%; width: 28%; height: 36%;" onclick="handleZoneClick(event, 9, 'p9-z3')"></div>
+                  <div class="manuscript-zone" data-page="9" data-zone="p9-z4" style="top: 72%; left: 10%; width: 58%; height: 24%;" onclick="handleZoneClick(event, 9, 'p9-z4')"></div>
+                </div>
+
+              </div>
+
+              <!-- Enlaces subrayados AMPLIAR debajo de cada hoja (como en la segunda captura) -->
+              <div class="w-full max-w-[680px] grid grid-cols-2 mt-4 text-center">
+                <button type="button" onclick="handleAmpliar(8)" class="inline-flex items-center justify-center gap-1.5 text-[12px] tracking-wide uppercase text-[#111111] hover:opacity-65 transition-opacity mx-auto">
+                  <span class="editorial-link">AMPLIAR</span>
+                  <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                    <circle cx="11" cy="11" r="7"></circle>
+                    <line x1="20" y1="20" x2="16.2" y2="16.2"></line>
+                    <line x1="11" y1="8" x2="11" y2="14"></line>
+                    <line x1="8" y1="11" x2="14" y2="11"></line>
+                  </svg>
+                </button>
+                <button type="button" onclick="handleAmpliar(9)" class="inline-flex items-center justify-center gap-1.5 text-[12px] tracking-wide uppercase text-[#111111] hover:opacity-65 transition-opacity mx-auto">
+                  <span class="editorial-link">AMPLIAR</span>
+                  <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                    <circle cx="11" cy="11" r="7"></circle>
+                    <line x1="20" y1="20" x2="16.2" y2="16.2"></line>
+                    <line x1="11" y1="8" x2="11" y2="14"></line>
+                    <line x1="8" y1="11" x2="14" y2="11"></line>
+                  </svg>
+                </button>
+              </div>
+            </div>
+
+            <!-- Botón circular siguiente -->
+            <button type="button" class="circle-nav-btn" aria-label="Pliego siguiente" onclick="selectPage(9)">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="9 18 15 12 9 6"></polyline>
+              </svg>
+            </button>
+          </div>
+
+          <!-- TIRA DE MINIATURAS (FILMSTRIP) INFERIOR -->
+          <div id="filmstrip-wrapper" aria-label="Miniaturas de páginas">
+            <div id="filmstrip">
+              <div class="thumb-spread" title="Portada">
+                <div class="thumb-half bg-[#f7f4ec]"></div>
+                <div class="thumb-half bg-[#e2d3b0]"></div>
+              </div>
+              <div class="thumb-spread" title="Páginas 2-3">
+                <div class="thumb-half bg-[#f1e5c9]"></div>
+                <div class="thumb-half bg-[#eee1c3]"></div>
+              </div>
+              <div class="thumb-spread" title="Páginas 4-5">
+                <div class="thumb-half bg-[#f0e3c6] flex items-center justify-center"><span class="w-4 h-6 border border-[#b82925]/40"></span></div>
+                <div class="thumb-half bg-[#f0e3c6] flex items-center justify-center"><span class="w-5 h-5 border border-[#233b7a]/40"></span></div>
+              </div>
+              <div class="thumb-spread" title="Páginas 6-7">
+                <div class="thumb-half bg-[#efe2c4] flex items-center justify-center"><span class="w-5 h-4 border border-[#b82925]/60"></span></div>
+                <div class="thumb-half bg-[#efe2c4] flex items-center justify-center"><span class="w-5 h-6 border border-[#233b7a]/55"></span></div>
+              </div>
+              <div class="thumb-spread is-current" title="Páginas 8-9 (Actual)">
+                <div class="thumb-half bg-[#f1e5c9] flex items-center justify-center"><span class="w-5 h-7 border border-[#233b7a]/70"></span></div>
+                <div class="thumb-half bg-[#f1e5c9] flex items-center justify-center"><span class="w-6 h-6 border border-[#b82925]/80"></span></div>
+              </div>
+              <div class="thumb-spread" title="Páginas 10-11">
+                <div class="thumb-half bg-[#efe2c4] flex items-center justify-center"><span class="w-5 h-5 border border-[#233b7a]/40"></span></div>
+                <div class="thumb-half bg-[#efe2c4] flex items-center justify-center"><span class="w-5 h-6 border border-[#b82925]/45"></span></div>
+              </div>
+              <div class="thumb-spread" title="Páginas 12-13">
+                <div class="thumb-half bg-[#efe2c4]"></div>
+                <div class="thumb-half bg-[#efe2c4] flex items-center justify-center"><span class="w-5 h-4 border border-[#233b7a]/45"></span></div>
+              </div>
+              <div class="thumb-spread" title="Páginas 14-15">
+                <div class="thumb-half bg-[#efe2c4] flex items-center justify-center"><span class="w-5 h-5 border border-[#b82925]/40"></span></div>
+                <div class="thumb-half bg-[#efe2c4]"></div>
+              </div>
+              <div class="thumb-spread" title="Páginas 16-17">
+                <div class="thumb-half bg-[#f1e5c9]"></div>
+                <div class="thumb-half bg-[#f1e5c9]"></div>
+              </div>
+            </div>
+          </div>
+
+        </section>
+
+        <!-- 3. TERCER RECUADRO: TRANSCRIPCIÓN DIPLOMÁTICA -->
+        <section id="transcription-panel" aria-label="Transcripción">
+          <!-- Encabezado limpio -->
+          <div class="px-4 py-2.5 bg-white border-b border-[#e8e8e8] flex items-center justify-between gap-2 shrink-0 flex-wrap">
+            <div class="flex items-center gap-3">
+              <h2 class="font-editorial text-[17px] font-medium text-[#1a1a1a]">Transcripción</h2>
+              <div class="inline-flex items-center gap-1 text-[12px]">
+                <button type="button" id="tab-trans-8" onclick="selectPage(8)" class="px-3 py-1 rounded-[4px] bg-[#111111] text-white font-medium transition-colors">
+                  Página 8
+                </button>
+                <button type="button" id="tab-trans-9" onclick="selectPage(9)" class="px-3 py-1 rounded-[4px] bg-[#e5e5e5] text-[#111111] hover:bg-[#d6d6d6] font-medium transition-colors">
+                  Página 9
+                </button>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <span id="zoom-pct-label" class="text-[11.5px] font-medium text-[#666666] tabular-nums">100%</span>
+              <button
+                type="button"
+                id="reset-zoom-btn"
+                onclick="resetZoom()"
+                class="px-2.5 py-1 rounded border border-[#dcdcdc] bg-white hover:bg-[#f5f5f5] text-[11.5px] text-[#333333] transition-colors"
+              >
+                Ver página completa
+              </button>
+            </div>
+          </div>
+
+          <!-- Viewport de la hoja diplomática -->
+          <div id="transcription-viewport">
+            <div id="doc-frame">
+              <div id="doc-sheet" class="font-doc">
+                <!-- Bloques diplomáticos renderizados dinámicamente -->
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </div>
+
+      <!-- PIE DE PÁGINA INSTITUCIONAL (fiel a la segunda captura) -->
+      <footer class="mt-6 flex items-center gap-3.5 text-[11.5px] text-[#6B6860] leading-snug max-w-[560px]">
+        <div class="w-8 h-9 border border-[#b6b2a8] bg-white flex flex-col justify-between p-1 shrink-0">
+          <div class="w-full h-1 bg-[#233B7A]"></div>
+          <div class="w-full h-3 bg-[#B82925]/80"></div>
+          <div class="w-full h-0.5 bg-[#999]"></div>
+        </div>
+        <p>
+          Proyecto realizado con aportes del Fondo del Patrimonio Cultural del Servicio Nacional del Patrimonio Cultural, concurso regional de 2024.
+        </p>
+      </footer>
+    </main>
+
+  </div>
+
+  <script src="script.js"></script>
+
+</body>
+</html>
