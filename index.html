@@ -448,7 +448,6 @@
       background-color: #ffffff;
       transform-origin: 0 0;
       transition: transform 0.52s var(--ease-smooth);
-      will-change: transform;
     }
 
     #doc-sheet.no-transition {
@@ -463,6 +462,7 @@
       color: #1f1f1f;
       cursor: pointer;
       transition: background-color 0.25s ease, border-color 0.25s ease;
+      z-index: 10;
     }
 
     .doc-block:hover {
@@ -942,6 +942,10 @@
       initPanInteractions();
       initHoverSyncInteractions();
 
+      // Detecta bloques automáticamente en cualquier hoja cargada
+      autoDetectPageZones(8);
+      autoDetectPageZones(9);
+
       window.addEventListener("keydown", (e) => {
         if (e.key === "Escape" && state.zoom > 1) {
           resetZoom();
@@ -959,24 +963,26 @@
     });
 
     /* =========================================================================
-       RESALTADO PARALELO AL HACER HOVER (SOLO EN VISTA COMPLETA)
+       RESALTADO PARALELO (CON DELEGACIÓN PARA ZONAS GENERADAS AUTOMÁTICAMENTE)
        ========================================================================= */
     function initHoverSyncInteractions() {
-      document.querySelectorAll(".manuscript-zone").forEach((zone) => {
-        zone.addEventListener("mouseenter", () => {
-          const pageNum = Number(zone.dataset.page);
-          const zoneId = zone.dataset.zone;
-          if (state.panelClosed && state.zoom <= 1 && pageNum === state.activePage) {
-            const docBlock = document.querySelector(`.doc-block[data-doc-id="${zoneId}"]`);
-            if (docBlock) {
-              docBlock.classList.add("hover-sync");
-            }
-          }
-        });
+      const spread = document.getElementById("book-spread");
 
-        zone.addEventListener("mouseleave", () => {
-          clearHoverSync();
-        });
+      spread.addEventListener("mouseover", (e) => {
+        const zone = e.target.closest(".manuscript-zone");
+        clearHoverSync();
+        if (!zone) return;
+
+        const pageNum = Number(zone.dataset.page);
+        const zoneId = zone.dataset.zone;
+        if (state.panelClosed && state.zoom <= 1 && pageNum === state.activePage) {
+          const docBlock = document.querySelector(`.doc-block[data-doc-id="${zoneId}"]`);
+          if (docBlock) docBlock.classList.add("hover-sync");
+        }
+      });
+
+      spread.addEventListener("mouseleave", () => {
+        clearHoverSync();
       });
     }
 
@@ -1041,19 +1047,35 @@
     /* =========================================================================
        RENDERIZAR HOJA DE TRANSCRIPCIÓN
        ========================================================================= */
+    const TRANSCRIPTION_SVGS = {
+      8: "10.svg",
+      9: "11.svg"
+    };
+
     function renderTranscription(pageNum) {
       const docSheet = document.getElementById("doc-sheet");
       const blocks = TRANSCRIPTIONS[pageNum] || [];
-      docSheet.innerHTML = blocks.map((b) => `
+      const svgSrc = TRANSCRIPTION_SVGS[pageNum];
+
+      const svgHtml = svgSrc
+        ? `<img
+             src="${svgSrc}"
+             alt="Transcripción página ${pageNum}"
+             class="absolute inset-0 w-full h-full object-contain pointer-events-none select-none"
+             draggable="false"
+           />`
+        : "";
+
+      const overlaysHtml = blocks.map((b) => `
         <div
           class="doc-block ${state.activeZoneId === b.id ? 'doc-focused' : ''}"
           data-doc-id="${b.id}"
           style="top: ${b.top}%; left: ${b.left}%; width: ${b.width}%; height: ${b.height}%;"
           onclick="handleDocBlockClick(event, ${pageNum}, '${b.id}')"
-        >
-          ${b.html}
-        </div>
+        ></div>
       `).join("");
+
+      docSheet.innerHTML = svgHtml + overlaysHtml;
     }
 
     /* =========================================================================
@@ -1295,6 +1317,267 @@
         window.addEventListener("mousemove", onMove);
         window.addEventListener("mouseup", onUp);
       });
+    }
+    /* =========================================================================
+       DETECCIÓN AUTOMÁTICA DE BLOQUES PREDOMINANTES EN CUALQUIER HOJA
+       ========================================================================= */
+    const AUTO_DETECT_CONFIG = {
+      sensitivity: 18,   // Menor número = detecta trazos más suaves (lápiz); mayor = solo tinta fuerte
+      mergeRadius: 6,    // Radio para unir trazos cercanos en un solo bloque (4 = más bloques, 8 = bloques más grandes)
+      minAreaPct: 3.0,   // Descarta manchas o notas sueltas menores al 3% de la hoja
+      maxBlocks: 6       // Máximo de bloques predominantes por hoja
+    };
+
+    function autoDetectPageZones(pageNum, config = AUTO_DETECT_CONFIG) {
+      const sheetEl = document.getElementById(`sheet-${pageNum}`);
+      const img = sheetEl ? sheetEl.querySelector("img") : null;
+      if (!img) return;
+
+      const run = () => {
+        try {
+          const boxes = detectPredominantBlocks(img, sheetEl, config);
+          if (!boxes.length) return;
+
+          // 1. Reemplaza las zonas naranjas sobre la hoja del cuaderno
+          sheetEl.querySelectorAll(".manuscript-zone").forEach((el) => el.remove());
+
+          const generatedBlocks = boxes.map((box, i) => {
+            const zoneId = `p${pageNum}-auto-${i + 1}`;
+            const maxDim = Math.max(box.width, box.height);
+            const autoZoom = Math.min(2.5, Math.max(1.65, +(82 / maxDim).toFixed(2)));
+
+            const zoneEl = document.createElement("div");
+            zoneEl.className = "manuscript-zone";
+            zoneEl.dataset.page = String(pageNum);
+            zoneEl.dataset.zone = zoneId;
+            zoneEl.style.top = `${box.top}%`;
+            zoneEl.style.left = `${box.left}%`;
+            zoneEl.style.width = `${box.width}%`;
+            zoneEl.style.height = `${box.height}%`;
+            zoneEl.addEventListener("click", (ev) => handleZoneClick(ev, pageNum, zoneId));
+            sheetEl.appendChild(zoneEl);
+
+            return {
+              id: zoneId,
+              top: box.top,
+              left: box.left,
+              width: box.width,
+              height: box.height,
+              zoom: autoZoom
+            };
+          });
+
+          // 2. Sincroniza las mismas zonas en el panel de transcripción
+          TRANSCRIPTIONS[pageNum] = generatedBlocks;
+          if (state.activePage === pageNum) {
+            renderTranscription(pageNum);
+          }
+        } catch (err) {
+          console.warn(
+            `No se pudieron leer los píxeles de la página ${pageNum}. Abre el proyecto con Live Server (http://localhost) en vez de doble clic (file://).`,
+            err
+          );
+        }
+      };
+
+      if (img.complete && img.naturalWidth > 0) {
+        run();
+      } else {
+        img.addEventListener("load", run, { once: true });
+      }
+    }
+
+    function detectPredominantBlocks(img, sheetEl, { sensitivity, mergeRadius, minAreaPct, maxBlocks }) {
+      const GW = 120;
+      const GH = Math.max(1, Math.round(GW * (img.naturalHeight / img.naturalWidth)));
+
+      const canvas = document.createElement("canvas");
+      canvas.width = GW;
+      canvas.height = GH;
+      const ctx = canvas.getContext("2d", { willReadFrequently: true });
+      ctx.drawImage(img, 0, 0, GW, GH);
+      const { data } = ctx.getImageData(0, 0, GW, GH);
+
+      // 1. Luminancia por píxel y estimación del color base del papel
+      const lum = new Float32Array(GW * GH);
+      const interiorLums = [];
+      const mx = Math.round(GW * 0.04);
+      const my = Math.round(GH * 0.03);
+
+      for (let y = 0; y < GH; y++) {
+        for (let x = 0; x < GW; x++) {
+          const i = y * GW + x;
+          const p = i * 4;
+          const l = 0.299 * data[p] + 0.587 * data[p + 1] + 0.114 * data[p + 2];
+          lum[i] = l;
+          if (x >= mx && x < GW - mx && y >= my && y < GH - my) {
+            interiorLums.push(l);
+          }
+        }
+      }
+
+      interiorLums.sort((a, b) => a - b);
+      const paperLumThreshold = interiorLums[Math.floor(interiorLums.length * 0.7)] || 200;
+
+      let bgR = 0, bgG = 0, bgB = 0, bgCount = 0;
+      for (let i = 0; i < GW * GH; i++) {
+        if (lum[i] >= paperLumThreshold) {
+          const p = i * 4;
+          bgR += data[p];
+          bgG += data[p + 1];
+          bgB += data[p + 2];
+          bgCount++;
+        }
+      }
+      bgR /= Math.max(1, bgCount);
+      bgG /= Math.max(1, bgCount);
+      bgB /= Math.max(1, bgCount);
+      const bgLum = 0.299 * bgR + 0.587 * bgG + 0.114 * bgB;
+
+      // 2. Imagen integral para umbral local (ignora sombras graduales del lomo)
+      const stride = GW + 1;
+      const integral = new Float32Array(stride * (GH + 1));
+      for (let y = 0; y < GH; y++) {
+        let rowSum = 0;
+        for (let x = 0; x < GW; x++) {
+          rowSum += lum[y * GW + x];
+          integral[(y + 1) * stride + (x + 1)] = integral[y * stride + (x + 1)] + rowSum;
+        }
+      }
+
+      // 3. Máscara de tinta (oscurecimiento local o color distinto al papel)
+      const rawInk = new Uint8Array(GW * GH);
+      const winR = 10;
+      for (let y = my; y < GH - my; y++) {
+        const y1 = Math.max(0, y - winR);
+        const y2 = Math.min(GH - 1, y + winR);
+        for (let x = mx; x < GW - mx; x++) {
+          const x1 = Math.max(0, x - winR);
+          const x2 = Math.min(GW - 1, x + winR);
+          const sum =
+            integral[(y2 + 1) * stride + (x2 + 1)] -
+            integral[y1 * stride + (x2 + 1)] -
+            integral[(y2 + 1) * stride + x1] +
+            integral[y1 * stride + x1];
+          const localMean = sum / ((x2 - x1 + 1) * (y2 - y1 + 1));
+
+          const i = y * GW + x;
+          const p = i * 4;
+          const localDrop = localMean - lum[i];
+          const colorDist = Math.hypot(data[p] - bgR, data[p + 1] - bgG, data[p + 2] - bgB);
+
+          if (localDrop > sensitivity || (colorDist > sensitivity * 2.1 && lum[i] < bgLum - 10)) {
+            rawInk[i] = 1;
+          }
+        }
+      }
+
+      // 4. Quitar ruido aislado de 1 píxel
+      const ink = new Uint8Array(GW * GH);
+      for (let y = 1; y < GH - 1; y++) {
+        for (let x = 1; x < GW - 1; x++) {
+          const i = y * GW + x;
+          if (!rawInk[i]) continue;
+          const neighbors =
+            rawInk[i - 1] + rawInk[i + 1] +
+            rawInk[i - GW] + rawInk[i + GW] +
+            rawInk[i - GW - 1] + rawInk[i - GW + 1] +
+            rawInk[i + GW - 1] + rawInk[i + GW + 1];
+          if (neighbors >= 1) ink[i] = 1;
+        }
+      }
+
+      // 5. Dilatación para fusionar trazos y líneas cercanas en grandes bloques
+      const dilH = new Uint8Array(GW * GH);
+      for (let y = 0; y < GH; y++) {
+        for (let x = 0; x < GW; x++) {
+          const x1 = Math.max(0, x - mergeRadius);
+          const x2 = Math.min(GW - 1, x + mergeRadius);
+          for (let nx = x1; nx <= x2; nx++) {
+            if (ink[y * GW + nx]) { dilH[y * GW + x] = 1; break; }
+          }
+        }
+      }
+
+      const dilated = new Uint8Array(GW * GH);
+      for (let y = 0; y < GH; y++) {
+        const y1 = Math.max(0, y - mergeRadius);
+        const y2 = Math.min(GH - 1, y + mergeRadius);
+        for (let x = 0; x < GW; x++) {
+          for (let ny = y1; ny <= y2; ny++) {
+            if (dilH[ny * GW + x]) { dilated[y * GW + x] = 1; break; }
+          }
+        }
+      }
+
+      // 6. Componentes conectados (BFS) para extraer las cajas reales de cada bloque
+      const visited = new Uint8Array(GW * GH);
+      const queue = new Int32Array(GW * GH);
+      const blocks = [];
+
+      // Ajuste de posición para respetar object-contain dentro de .notebook-sheet
+      const sheetW = sheetEl.clientWidth || 280;
+      const sheetH = sheetEl.clientHeight || 448;
+      const sheetRatio = sheetW / sheetH;
+      const imgRatio = img.naturalWidth / img.naturalHeight;
+      let renderW = 100, renderH = 100, offsetX = 0, offsetY = 0;
+      if (imgRatio > sheetRatio) {
+        renderH = (sheetRatio / imgRatio) * 100;
+        offsetY = (100 - renderH) / 2;
+      } else {
+        renderW = (imgRatio / sheetRatio) * 100;
+        offsetX = (100 - renderW) / 2;
+      }
+
+      for (let start = 0; start < GW * GH; start++) {
+        if (!dilated[start] || visited[start]) continue;
+
+        let head = 0, tail = 0;
+        queue[tail++] = start;
+        visited[start] = 1;
+
+        let minX = GW, minY = GH, maxX = 0, maxY = 0, inkCount = 0;
+
+        while (head < tail) {
+          const curr = queue[head++];
+          const cx = curr % GW;
+          const cy = (curr - cx) / GW;
+
+          if (ink[curr]) {
+            if (cx < minX) minX = cx;
+            if (cx > maxX) maxX = cx;
+            if (cy < minY) minY = cy;
+            if (cy > maxY) maxY = cy;
+            inkCount++;
+          }
+
+          if (cx > 0 && dilated[curr - 1] && !visited[curr - 1]) { visited[curr - 1] = 1; queue[tail++] = curr - 1; }
+          if (cx < GW - 1 && dilated[curr + 1] && !visited[curr + 1]) { visited[curr + 1] = 1; queue[tail++] = curr + 1; }
+          if (cy > 0 && dilated[curr - GW] && !visited[curr - GW]) { visited[curr - GW] = 1; queue[tail++] = curr - GW; }
+          if (cy < GH - 1 && dilated[curr + GW] && !visited[curr + GW]) { visited[curr + GW] = 1; queue[tail++] = curr + GW; }
+        }
+
+        if (inkCount < 18) continue;
+
+        const pad = 1.5;
+        const left = Math.max(0, offsetX + (minX / GW) * renderW - pad);
+        const top = Math.max(0, offsetY + (minY / GH) * renderH - pad);
+        const right = Math.min(100, offsetX + ((maxX + 1) / GW) * renderW + pad);
+        const bottom = Math.min(100, offsetY + ((maxY + 1) / GH) * renderH + pad);
+        const width = +(right - left).toFixed(1);
+        const height = +(bottom - top).toFixed(1);
+        const areaPct = (width * height) / 100;
+
+        if (areaPct >= minAreaPct) {
+          blocks.push({ top: +top.toFixed(1), left: +left.toFixed(1), width, height, areaPct });
+        }
+      }
+
+      // Quédate con los bloques más predominantes y ordénalos de arriba hacia abajo
+      return blocks
+        .sort((a, b) => b.areaPct - a.areaPct)
+        .slice(0, maxBlocks)
+        .sort((a, b) => a.top - b.top || a.left - b.left);
     }
   </script>
 </body>
